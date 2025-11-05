@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Types of Waste</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      padding: 20px;
+      margin: 15px auto;
+      width: 60%;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+
+    a {
+      color: #00ff99;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>♻️ Types of Waste</h1>
+  {% for name, status in categories.items() %}
+  <div class="card">
+    <h2>{{ name }}</h2>
+    <p>{{ status }}</p>
+    {% if name == 'Plastic' %}
+      <p>Plastic waste includes bottles, wrappers, and containers. It can be recycled into new plastic products.</p>
+    {% elif name == 'Paper' %}
+      <p>Paper waste includes newspapers, magazines, and cardboard. It is biodegradable and recyclable.</p>
+    {% elif name == 'Glass' %}
+      <p>Glass waste includes bottles and jars. It can be melted and reshaped indefinitely.</p>
+    {% elif name == 'Metal' %}
+      <p>Metal waste includes cans, wires, and foil. Metals can be recycled without losing quality.</p>
+    {% elif name == 'Organic' %}
+      <p>Organic waste includes food scraps and garden waste. It’s compostable and improves soil quality.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <a href="/">⬅️ Back to Home</a>
+</body>
+</html>
