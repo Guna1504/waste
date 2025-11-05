@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>♻️ Smart Waste Classification System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: #fff;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      font-size: 2rem;
+      text-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+      animation: fadeInDown 1s ease;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Upload Container ===== */
+    .upload-container {
+      backdrop-filter: blur(15px);
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      width: 400px;
+      padding: 30px;
+      text-align: center;
+      margin-bottom: 20px;
+      transition: transform 0.3s ease;
+      animation: floatUp 1.2s ease;
+    }
+
+    @keyframes floatUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .upload-container:hover { transform: scale(1.05); }
+
+    .upload-text {
+      color: #fff;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    input[type="file"] { display: none; }
+
+    .choose-btn, .upload-btn, .info-btn, .close-btn {
+      background-color: #00ff99;
+      color: #222;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .choose-btn:hover, .upload-btn:hover, .info-btn:hover, .close-btn:hover {
+      background-color: #00cc7a;
+      transform: scale(1.05);
+    }
+
+    /* Floating info button top-left */
+    .info-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+    }
+
+    #preview {
+      margin-top: 20px;
+      display: none;
+    }
+
+    #preview img {
+      width: 200px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .result {
+      display: none;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      padding: 25px;
+      width: 400px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      animation: fadeIn 1s ease;
+    }
+
+    .result h2, .result h3, .result h4 { margin-bottom: 10px; }
+
+    .result img {
+      width: 200px;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ===== Floating Waste Info Popup ===== */
+    .popup {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.5s ease;
+      z-index: 999;
+    }
+
+    .popup-content {
+      background: linear-gradient(135deg, #185a9d, #43cea2);
+      color: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      width: 80%;
+      max-width: 800px;
+      text-align: left;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      animation: floatUp 0.8s ease;
+    }
+
+    .popup-content h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #00ffcc;
+    }
+
+    .popup-content ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .popup-content li {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      margin: 10px 0;
+      padding: 10px 15px;
+      backdrop-filter: blur(10px);
+    }
+
+    .close-btn {
+      display: block;
+      margin: 20px auto 0;
+    }
+  </style>
+</head>
+
+<body>
+  <button class="info-btn" onclick="showPopup()">View Waste Types</button>
+
+  <h1>♻️ Smart Waste Classification System</h1>
+
+  <form id="uploadForm" enctype="multipart/form-data">
+    <div class="upload-container" id="drop-area">
+      <p class="upload-text">Drag & Drop your waste image here</p>
+      <p>or</p>
+      <label for="fileInput" class="choose-btn">Choose File</label>
+      <input type="file" name="image" id="fileInput" accept="image/*">
+      <div id="preview">
+        <img id="previewImage" src="" alt="Preview">
+      </div>
+    </div>
+
+    <button type="submit" class="upload-btn">Classify Waste</button>
+  </form>
+
+  <div id="result" class="result">
+    <h2 id="predicted-label"></h2>
+    <h3 id="confidence"></h3>
+    <h4 id="recyclable-status"></h4>
+    <img id="uploadedImage" src="" alt="Uploaded Image">
+  </div>
+
+  <!-- Floating Popup for Waste Types -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h2>🗑️ Types of Waste Used in This Project</h2>
+      <ul>
+        <li><strong>Cardboard:</strong> Recyclable — made from thick paper used in packaging.</li>
+        <li><strong>Glass:</strong> Recyclable — bottles and jars can be endlessly recycled.</li>
+        <li><strong>Metal:</strong> Recyclable — includes aluminum and steel cans.</li>
+        <li><strong>Paper:</strong> Recyclable — newspapers and sheets, if clean and dry.</li>
+        <li><strong>Plastic:</strong> Partially recyclable — depends on type and condition.</li>
+        <li><strong>Trash:</strong> Non-Recyclable — mixed or contaminated materials.</li>
+      </ul>
+      <button class="close-btn" onclick="hidePopup()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.getElementById('fileInput');
+    const preview = document.getElementById('preview');
+    const previewImage = document.getElementById('previewImage');
+    const resultDiv = document.getElementById('result');
+    const predictedLabel = document.getElementById('predicted-label');
+    const confidenceText = document.getElementById('confidence');
+    const recyclableStatus = document.getElementById('recyclable-status');
+    const uploadedImage = document.getElementById('uploadedImage');
+    const popup = document.getElementById('popup');
+
+    dropArea.addEventListener('click', () => fileInput.click());
+    dropArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropArea.classList.add('dragover');
+    });
+    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('dragover'));
+    dropArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropArea.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      fileInput.files = e.dataTransfer.files;
+      showPreview(file);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      showPreview(file);
+    });
+
+    function showPreview(file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        previewImage.src = e.target.result;
+        preview.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const file = fileInput.files[0];
+      if (!file) {
+        alert("Please select an image first!");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('image', file);
+
+      const response = await fetch('/predict', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      predictedLabel.innerText = `Predicted Category: ${data.prediction}`;
+      confidenceText.innerText = `Confidence: ${data.confidence}`;
+
+      const recyclable = ['cardboard', 'glass', 'metal', 'paper', 'plastic'];
+      if (recyclable.includes(data.prediction.toLowerCase())) {
+        recyclableStatus.innerText = "♻️ This item is Recyclable";
+        recyclableStatus.style.color = "#00ff99";
+      } else {
+        recyclableStatus.innerText = "🚯 This item is Not Recyclable";
+        recyclableStatus.style.color = "#ff5555";
+      }
+
+      uploadedImage.src = previewImage.src;
+      resultDiv.style.display = 'block';
+
+      // Clear input box and preview
+      fileInput.value = "";
+      previewImage.src = "";
+      preview.style.display = "none";
+    });
+
+    function showPopup() { popup.style.display = "flex"; }
+    function hidePopup() { popup.style.display = "none"; }
+  </script>
+</body>
+</html>
